@@ -3,10 +3,13 @@
 Statyczna strona (GitHub Pages) o finansach publicznych Polski na tle wybranych krajów Europy:
 
 - **skala**: wydatki, dochody, deficyt, dług i odsetki (kwoty, % PKB, na mieszkańca),
-- **budżet państwa a cały sektor publiczny**: dlaczego ustawa budżetowa to tylko część wydatków publicznych,
-  czym różnią się deficyt budżetu i deficyt sektora oraz dług wg definicji krajowej i UE,
+- **liczby, które krążą w dyskusjach**: pary liczb, które obie są prawdziwe, ale liczone według różnych
+  definicji (wydatki, deficyt, dług, odsetki, obronność, „administracja”); każda karta ma własny link,
+- **budżet państwa a cały sektor publiczny**: wykres kaskadowy od wydatków budżetu państwa do wydatków
+  całego sektora, różnica między deficytem budżetu i sektora oraz długiem wg definicji krajowej i UE,
 - **dochody** według źródła: VAT, akcyza, PIT, CIT, składki, transfery z UE i inne,
 - **wydatki** według funkcji (COFOG) z podkategoriami,
+- **co ludzie chcą ciąć, a ile to kosztuje**: odpowiedzi z sondażu CBOS zestawione z wydatkami na te obszary,
 - **cztery kluczowe obszary**: ochrona zdrowia, edukacja, obronność (z porównaniem Eurostat a NATO), ochrona socjalna,
 - **tabela** wszystkich krajów.
 
@@ -31,8 +34,8 @@ sektora instytucji rządowych i samorządowych (S.13, ESA 2010), które publikuj
 
 | Plik | Źródło |
 |---|---|
-| `data/eurostat.json` | Eurostat: `gov_10a_exp`, `gov_10a_main`, `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind` |
-| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026, dług Polski wg definicji krajowej i UE (biuletyn kwartalny) oraz skutki reformy dochodów samorządów według Ministerstwa Finansów |
+| `data/eurostat.json` | Eurostat: `gov_10a_exp`, `gov_10a_main` (dla Polski także podsektory S.1311, S.1313, S.1314), `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind` |
+| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026, dług Polski wg definicji krajowej i UE (biuletyn kwartalny), skutki reformy dochodów samorządów i wybrane wydatki budżetu (sprawozdanie za I–XII 2025 r.) według Ministerstwa Finansów; sondaż CBOS 80/2024 z przypisaniem kategorii do funkcji COFOG |
 
 Odświeżenie danych Eurostatu (wymaga tylko Pythona 3, bez dodatkowych pakietów):
 
@@ -40,7 +43,7 @@ Odświeżenie danych Eurostatu (wymaga tylko Pythona 3, bez dodatkowych pakietó
 python3 scripts/fetch_data.py
 ```
 
-Dane NATO i Ministerstwa Finansów w `data/extra.json` aktualizuje się ręcznie.
+Dane NATO, Ministerstwa Finansów i CBOS w `data/extra.json` aktualizuje się ręcznie.
 
 ## Podgląd lokalny
 

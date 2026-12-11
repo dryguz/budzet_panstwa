@@ -260,6 +260,52 @@ tr.is-comp th:first-child::before { background: var(--comp); }
 .notes h4 { margin: 12px 0 4px; font-size: .95rem; }
 blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis); color: var(--ink-2); font-size: .85rem; }
 
+/* ===== Wykres kaskadowy (pomost budżet -> sektor) ===== */
+.wf { display: flex; flex-direction: column; gap: 2px; }
+.wf-row { padding: 5px 6px 6px; border-radius: 8px; outline: none; }
+.wf-row:hover, .wf-row:focus-visible { background: var(--main-wash); }
+.wf-row:focus-visible { box-shadow: 0 0 0 2px var(--main); }
+.wf-label { font-size: .9rem; margin-bottom: 3px; }
+.wf-row.is-total .wf-label { font-weight: 600; }
+.wf-track { position: relative; height: 14px; margin-right: 7rem; }
+.wf-bar { position: absolute; top: 2px; height: 10px; left: calc(var(--l) * 100%); width: calc(var(--w) * 100%); border-radius: 2px; }
+.is-total .wf-bar { background: var(--main); }
+.is-add .wf-bar { background: var(--seg-2); }
+.is-sub .wf-bar { background: repeating-linear-gradient(135deg, var(--seg-1) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--seg-1); }
+.wf-val { position: absolute; left: calc(var(--e) * 100% + 6px); top: -1px; font-size: .8rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.key.wf-k-total { background: var(--main); }
+.key.wf-k-add { background: var(--seg-2); }
+.key.wf-k-sub { background: repeating-linear-gradient(135deg, var(--seg-1) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--seg-1); }
+#pomost .notes { margin-top: 12px; }
+
+/* ===== Liczby z dyskusji ===== */
+.claims { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.claim { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px 10px; min-width: 0; scroll-margin-top: 130px; }
+.claim:target { box-shadow: 0 0 0 2px var(--main); }
+.claim h3 { font-size: 1rem; margin-bottom: 8px; }
+.claim-anchor { color: var(--ink-2); text-decoration: none; font-weight: 400; }
+.claim-anchor:hover, .claim-anchor:focus-visible { color: var(--accent-ink); text-decoration: underline; }
+.claim-nums { margin: 0 0 8px; display: flex; flex-direction: column; gap: 4px; }
+.claim-nums div { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.claim-nums dt { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.claim-nums dd { margin: 0; color: var(--ink-2); font-size: .85rem; }
+.claim p { margin: 0 0 6px; font-size: .9rem; }
+.claim-more { font-size: .85rem; }
+
+/* ===== Opinie a koszty ===== */
+.optable th:first-child { white-space: normal; min-width: 9rem; }
+.optable thead th { white-space: normal; text-align: left; }
+.optable td { text-align: left; }
+.optable tbody tr { outline: none; }
+.optable tbody tr:hover td, .optable tbody tr:hover th, .optable tbody tr:focus-visible td, .optable tbody tr:focus-visible th { background: var(--main-wash); }
+.ibar { display: flex; align-items: center; gap: 6px; }
+.ib { display: inline-block; height: 10px; border-radius: 0 3px 3px 0; width: calc(6rem * var(--p, 0)); flex: none; }
+.ib-cut, .key.ib-cut { background: var(--seg-1); }
+.ib-keep, .key.ib-keep { background: var(--seg-2); }
+.ib-share { background: var(--main); }
+.ibv { font-variant-numeric: tabular-nums; }
+#op-table { margin-bottom: 12px; }
+
 /* ===== Podpowiedź ===== */
 .tooltip {
   position: fixed; z-index: 50; pointer-events: none; max-width: 300px;
@@ -284,6 +330,13 @@ blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis
   .rank-row, .seg-line { grid-template-columns: 6.6rem minmax(0, 1fr); }
   .card { padding: 14px 12px 12px; }
   .bar { width: calc((100% - 5.6rem) * var(--p, 0)); }
+  .wf-track { margin-right: 6.2rem; }
+  .ib { display: none; }
+  .optable .op-amt { display: none; }
+  .optable th:first-child { min-width: 6.5rem; }
+  .optable th, .optable td { padding: 6px 7px; }
+  .claims { grid-template-columns: 1fr; }
+  .claim { scroll-margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -292,5 +345,5 @@ blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis
 }
 
 @media (forced-colors: active) {
-  .bar, .seg-part, .key, .sw { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .bar, .seg-part, .key, .sw, .wf-bar, .ib { forced-color-adjust: none; border: 1px solid CanvasText; }
 }

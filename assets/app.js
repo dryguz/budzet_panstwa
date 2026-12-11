@@ -640,39 +640,87 @@
   }
 
   // ---------- Budżet państwa a sektor ----------
+  /** Wykres kaskadowy (poziomy): sumy oraz kroki dodawane i odejmowane. */
+  function waterfall(container, { steps, fmt }) {
+    let cum = 0, mx = 0;
+    const rows = steps.map((st) => {
+      let l;
+      if (st.kind === 'total') { l = 0; cum = st.v; }
+      else if (st.kind === 'add') { l = cum; cum += st.v; }
+      else { cum -= st.v; l = cum; }
+      mx = Math.max(mx, l + st.v);
+      return { ...st, l };
+    });
+    const sign = (k) => (k === 'add' ? '+' : k === 'sub' ? '−' : '');
+    const list = h('div', { class: 'wf' });
+    for (const r of rows) {
+      const row = h('div', { class: 'wf-row is-' + r.kind, tabindex: 0 },
+        h('div', { class: 'wf-label', text: r.label }),
+        h('div', { class: 'wf-track' },
+          h('span', { class: 'wf-bar', style: `--l:${(r.l / mx).toFixed(4)};--w:${(r.v / mx).toFixed(4)}` }),
+          h('span', { class: 'wf-val', style: `--e:${((r.l + r.v) / mx).toFixed(4)}`, text: sign(r.kind) + fmt(r.v) })));
+      bindTip(row, () => ({ title: r.label, rows: [{ value: sign(r.kind) + fmt(r.v), label: '' }], note: r.note }));
+      list.append(row);
+    }
+    container.replaceChildren(
+      legendEl([['wf-k-total', 'suma'], ['wf-k-add', 'dochodzi'], ['wf-k-sub', 'liczone podwójnie, odejmujemy']]), list);
+    return rows;
+  }
+
   function renderBudget() {
-    const card = $('#pl-budget-card');
+    const card = $('#pomost'), two = $('#deficyt-i-dlug');
     const b = X.plStateBudget.items.find((i) => i.year === 2025);
     const plan = X.plStateBudget.items.find((i) => i.year === 2026);
     const y = '2025';
-    const te = mn('PL', y, 'TE'), tr = mn('PL', y, 'TR'), b9 = mn('PL', y, 'B9');
-    if (!b || te == null) { card.hidden = true; return; }
+    const sub = E.plSub?.[y];
+    const b9 = mn('PL', y, 'B9');
+    const T = (sct) => sub?.[sct]?.TE;
+    if (!b || b9 == null || ['S13', 'S1311', 'S1313', 'S1314'].some((k) => T(k) == null)) {
+      card.hidden = true; two.hidden = true; return;
+    }
     card.hidden = false;
     const fmtB = (v) => nf(1).format(v) + ' mld zł';
-    const rows = [
-      { label: 'Wydatki', a: te / 1000, b: b.expenditure },
-      { label: 'Dochody', a: tr / 1000, b: b.revenue },
-      { label: 'Deficyt', a: -b9 / 1000, b: b.deficit }
+    const mld = (mln) => fmtB(mln / 1000);
+    const cg = T('S1311') / 1000, lg = T('S1313') / 1000, ss = T('S1314') / 1000, all = T('S13') / 1000;
+    const rest = cg - b.expenditure;
+    const cons = cg + lg + ss - all;
+    const steps = [
+      { kind: 'total', label: `Budżet państwa: wydatki w ${y} r. (MF)`, v: b.expenditure, note: 'Wykonanie, ujęcie kasowe.' },
+      { kind: rest >= 0 ? 'add' : 'sub', label: 'Pozostałe jednostki rządowe i inne zasady liczenia', v: Math.abs(rest), note: 'Liczone jako różnica: rząd centralny w ESA minus budżet państwa.' },
+      { kind: 'total', label: 'Rząd centralny według ESA 2010', v: cg },
+      { kind: 'add', label: 'Samorządy', v: lg },
+      { kind: 'add', label: 'Fundusze ZUS i KRUS oraz NFZ', v: ss, note: 'Podsektor funduszy zabezpieczenia społecznego.' },
+      { kind: 'sub', label: 'Przepływy między nimi (liczone tylko raz)', v: cons, note: 'Suma trzech podsektorów minus cały sektor.' },
+      { kind: 'total', label: 'Cały sektor publiczny (ESA 2010)', v: all }
     ];
-    const box = $('#pl-budget');
+    const dd = X.plBudgetDetail, rp = dd?.debtRepayments;
+    const p = (...kids) => h('p', null, ...kids);
+    const st = (t) => h('strong', { text: t });
     const chart = h('div');
-    box.replaceChildren(chart,
-      h('p', { class: 'sub' },
-        `Budżet państwa w 2025 r.: ${b.kind} wg MF. Sektor publiczny w 2025 r.: Eurostat. `,
-        plan ? `Ustawa budżetowa na 2026 r. zakłada dochody ${fmtB(plan.revenue)}, wydatki ${fmtB(plan.expenditure)} i deficyt do ${fmtB(plan.deficit)}. ` : '',
-        'Budżet państwa nie jest prostym wycinkiem sektora: część jego wydatków to przelewy do innych instytucji, np. dotacja do FUS czy subwencja ogólna dla samorządów.'),
+    $('#pl-budget').replaceChildren(chart,
+      h('div', { class: 'notes' },
+        p(st('Pozostałe jednostki rządowe '), 'to m.in. fundusze w BGK (np. Fundusz Wsparcia Sił Zbrojnych i Krajowy Fundusz Drogowy), państwowe fundusze celowe i agencje. ',
+          'Tę pozycję liczymy jako różnicę, więc obejmuje też inne zasady liczenia: ESA przypisuje wydatki do roku, którego dotyczą, a budżet do roku zapłaty.'),
+        rp ? p(`Część wydatków budżetu według ESA w ogóle nie jest wydatkiem. W ${dd.year} r. budżet przekazał ${fmtB(rp.pfr)} na spłatę obligacji PFR z czasu tarcz finansowych (z odsetkami) `,
+          `i ${fmtB(rp.fpc)} Funduszowi Przeciwdziałania COVID-19, głównie na wykup jego obligacji. Spłata długu to w ESA operacja finansowa, a nie wydatek; wydatkiem są tylko odsetki.`) : null,
+        dd ? p(st('Przepływy między podsektorami '), `to pieniądze, które jedna instytucja publiczna przekazuje innej. Z budżetu w ${dd.year} r. m.in.: dotacja do FUS ${mld(dd.fusSubsidy)}, `,
+          `dotacja do funduszu emerytalno-rentowego KRUS ${mld(dd.ferSubsidy)}, subwencje ogólne dla samorządów ${mld(dd.jstGeneralSubsidy)}. `,
+          'Wydaje je dopiero odbiorca, dlatego w sumie sektora liczą się raz.') : null,
+        h('p', { class: 'sub' },
+          `Dochody: budżet państwa ${fmtB(b.revenue)}, cały sektor ${mld(mn('PL', y, 'TR'))}. `,
+          plan ? `Ustawa budżetowa na 2026 r. zakłada dochody ${fmtB(plan.revenue)}, wydatki ${fmtB(plan.expenditure)} i deficyt do ${fmtB(plan.deficit)}.` : '')),
       h('div', { id: 'pl-budget-table' }));
-    pairedBars(chart, { rows, fmt: fmtB, aName: 'Cały sektor publiczny (ESA 2010)', bName: 'Budżet państwa (wykonanie wg MF)' });
+    const rows = waterfall(chart, { steps, fmt: fmtB });
     tableView($('#pl-budget-table'), 'plb', {
-      head: ['2025, mld zł', 'Cały sektor publiczny', 'Budżet państwa (wykonanie)'],
-      rows: rows.map((r) => [r.label, nf(1).format(r.a), nf(1).format(r.b)])
+      head: [`${y}, mld zł`, 'Kwota', 'Narastająco'],
+      rows: rows.map((r) => [r.label, (r.kind === 'sub' ? '−' : r.kind === 'add' ? '+' : '') + nf(1).format(r.v), nf(1).format(r.kind === 'sub' ? r.l : r.l + r.v)])
     });
     renderTwoDefs(b, b9, y);
   }
 
   /** Dwa deficyty (budżet / sektor) i dwa długi (PDP / EDP) – najczęstsze źródło sprzecznych liczb. */
   function renderTwoDefs(b, b9, y) {
-    const card = $('#pl-two-card');
+    const card = $('#deficyt-i-dlug');
     const d = X.plDebt, r = X.plJstReform2025, g = gdpNac('PL', y);
     if (!d || String(d.year) !== y || !g || b9 == null) { card.hidden = true; return; }
     card.hidden = false;
@@ -709,6 +757,124 @@
         'Dług: ', h('a', { href: d.url, text: d.source }), ', dane wstępne. ',
         `% PKB liczymy z PKB według Eurostatu. MF liczy z wcześniejszego szacunku PKB GUS i podaje ${pctOf(d.pdp, d.gdpMf)} oraz ${pctOf(d.edp, d.gdpMf)}.`)
     ].filter(Boolean));
+  }
+
+  // ---------- Liczby, które krążą w dyskusjach ----------
+  function renderClaims() {
+    const box = $('#claims');
+    const y = '2025';
+    const b = X.plStateBudget.items.find((i) => i.year === 2025);
+    const d = X.plDebt, bd = X.plBudgetDetail;
+    const g = gdpNac('PL', y);
+    const te = mn('PL', y, 'TE'), b9 = mn('PL', y, 'B9'), intr = mn('PL', y, 'D41PAY');
+    const lgInt = E.plSub?.[y]?.S1313?.D41PAY;
+    const cy = lastCofog(), ctot = cof('PL', cy, 'TOTAL');
+    const shareOf = (codes) => (ctot ? (codes.reduce((sm, k) => sm + (cof('PL', cy, k) || 0), 0) / ctot) * 100 : null);
+    const mld = (mln) => nf(1).format(mln / 1000) + ' mld zł';
+    const pctG = (mln) => fmtPct((mln / g) * 100);
+    const ny = X.nato.years[X.nato.years.length - 1];
+    const claims = [];
+    if (b && te != null) claims.push({
+      id: 'liczba-wydatki', q: `Wydatki: ${nf(0).format(b.expenditure)} mld zł czy ${nf(2).format(te / 1e6)} bln zł?`,
+      nums: [[nf(1).format(b.expenditure) + ' mld zł', `wydatki budżetu państwa w ${y} r. (MF)`], [mld(te), 'wydatki całego sektora publicznego (Eurostat)']],
+      text: 'Budżet państwa to jedna z wielu publicznych kas. Emerytury wypłaca ZUS, leczenie opłaca NFZ, szkoły i lokalne drogi utrzymują samorządy.',
+      link: ['#pomost', 'Jak dojść od jednej liczby do drugiej']
+    });
+    if (b && b9 != null && g) claims.push({
+      id: 'liczba-deficyt', q: `Deficyt: ${nf(1).format(b.deficit)} mld zł czy ${pctG(-b9)} PKB?`,
+      nums: [[nf(1).format(b.deficit) + ' mld zł', 'deficyt budżetu państwa (MF, kasowo)'], [`${mld(-b9)}, ${pctG(-b9)} PKB`, 'deficyt całego sektora (Eurostat, ESA 2010)']],
+      text: 'Unijny limit 3% PKB dotyczy deficytu sektora. Deficyt budżetu nie obejmuje m.in. funduszy w BGK, a zawiera dotację do FUS, która w sektorze się znosi.',
+      link: ['#deficyt-i-dlug', 'Dwa deficyty i dwa długi']
+    });
+    if (d && g && E.debt.PL?.[y] != null) claims.push({
+      id: 'liczba-dlug', q: `Dług: ${fmtPct((d.pdp / g) * 100, 0)} czy ${fmtPct(E.debt.PL[y], 0)} PKB?`,
+      nums: [[pctG(d.pdp) + ' PKB', 'państwowy dług publiczny (definicja krajowa)'], [fmtPct(E.debt.PL[y]) + ' PKB', 'dług sektora (definicja UE)']],
+      text: `Limit konstytucyjny 60% PKB dotyczy definicji krajowej. Różnica, ${mld(d.edp - d.pdp)}, to głównie długi funduszy w BGK i obligacje PFR. Są jawne i wliczone do statystyk UE.`,
+      link: ['#deficyt-i-dlug', 'Dwa deficyty i dwa długi']
+    });
+    if (bd && intr != null) claims.push({
+      id: 'liczba-odsetki', q: `Odsetki od długu: ${nf(1).format(bd.debtService / 1000)} czy ${nf(1).format(intr / 1000)} mld zł?`,
+      nums: [[mld(bd.debtService), `koszty obsługi długu Skarbu Państwa w budżecie ${bd.year} r. (MF)`], [mld(intr), 'odsetki całego sektora (Eurostat)']],
+      text: 'Sektor płaci też odsetki od długu funduszy w BGK i od długu samorządów' + (lgInt != null ? ` (samorządy: ${mld(lgInt)})` : '') + '. ESA przypisuje odsetki do roku, w którym narastają, a budżet do roku, w którym je zapłacono.',
+      link: ['#skala', 'Odsetki na tle innych krajów']
+    });
+    const nLast = natoVal('PL', ny), nCof = natoVal('PL', cy);
+    const cofDef = cof('PL', cy, 'GF02') != null && gdpNac('PL', cy) ? (cof('PL', cy, 'GF02') / gdpNac('PL', cy)) * 100 : null;
+    if (nLast != null && cofDef != null) claims.push({
+      id: 'liczba-obronnosc', q: `Obronność: ${fmtPct(nLast, 1)} czy ${fmtPct(cofDef, 1)} PKB?`,
+      nums: [[fmtPct(nLast, 2) + ' PKB', `szacunek NATO na ${ny} r.`], [fmtPct(cofDef, 2) + ' PKB', `Eurostat (COFOG), najnowsze dane: ${cy} r.`]].concat(nCof != null ? [[fmtPct(nCof, 2) + ' PKB', `NATO za ten sam ${cy} r.`]] : []),
+      text: 'Najpierw porównaj ten sam rok. Potem zostaje różnica definicji: NATO wlicza m.in. emerytury wojskowe i liczy płatności za sprzęt, także zaliczki, a Eurostat księguje sprzęt w roku dostawy.',
+      link: ['#obronnosc', 'Obronność: Eurostat a NATO']
+    });
+    const sAdm = shareOf(['GF0101', 'GF0103']), sPen = shareOf(['GF1002', 'GF1003']), sHea = shareOf(['GF07']);
+    if (sAdm != null) claims.push({
+      id: 'liczba-administracja', q: '„Najwięcej pieniędzy zjada administracja”',
+      nums: [[fmtPct(sAdm), `wydatków sektora w ${cy} r.: urzędy i organy władzy, w tym skarbowe i dyplomacja`], [fmtPct(sPen), 'emerytury i renty rodzinne'], [fmtPct(sHea), 'ochrona zdrowia']],
+      text: 'W statystyce „administracja” to urzędy. Pensje nauczycieli, lekarzy czy żołnierzy liczą się w edukacji, zdrowiu i obronności, a koszty obsługi ZUS czy NFZ w funkcjach, którym te instytucje służą.',
+      link: ['#opinie', 'Co ludzie chcą ciąć, a ile to kosztuje']
+    });
+    box.replaceChildren(...claims.map((cl) => h('article', { class: 'claim', id: cl.id },
+      h('h3', null, h('span', { text: cl.q + ' ' }), h('a', { class: 'claim-anchor', href: '#' + cl.id, title: 'Link do tej liczby', 'aria-label': 'Link do tej liczby', text: '#' })),
+      h('dl', { class: 'claim-nums' }, cl.nums.map(([v, t]) => h('div', null, h('dt', { text: v }), h('dd', { text: t })))),
+      h('p', { text: cl.text }),
+      h('p', { class: 'claim-more' }, h('a', { href: cl.link[0], text: cl.link[1] + ' →' })))));
+  }
+
+  // ---------- Co ciąć? Opinie a koszty ----------
+  function renderOpinion() {
+    const P = X.cbosCuts, sec = $('#opinie');
+    if (!P || !E.cofog.PL) { sec.hidden = true; return; }
+    const y = E.cofog.PL[String(P.year)] ? String(P.year) : lastCofog();
+    const c = (k) => cof('PL', y, k) || 0;
+    const tot = c('TOTAL');
+    const rows = P.items.map((it) => {
+      const v = it.cofog.reduce((sm, k) => sm + c(k), 0) - (it.minus || []).reduce((sm, k) => sm + c(k), 0);
+      return { ...it, v, sh: (v / tot) * 100 };
+    }).sort((a, b) => b.cut - a.cut || a.keep - b.keep);
+    const sum = (arr) => arr.reduce((sm, r) => sm + r.v, 0);
+    const mld = (mln) => nf(1).format(mln / 1000) + ' mld zł';
+    const names = (arr) => arr.map((r) => r.short).join(', ');
+    const topCut = rows.slice(0, 5);
+    const topKeep = rows.slice().sort((a, b) => b.keep - a.keep).slice(0, 3);
+    const def = -mn('PL', y, 'B9');
+    $('#op-year').textContent = `Polska, opinie z ${P.year} r., wydatki z ${y} r.`;
+    $('#op-insight').textContent =
+      `Pięć obszarów, które badani najczęściej wskazywali do cięć (${names(topCut)}), kosztowało w ${y} r. razem ${mld(sum(topCut))}, czyli ${fmtPct((sum(topCut) / tot) * 100)} wydatków sektora. ` +
+      `Trzy, których najczęściej bronili (${names(topKeep)}), to ${mld(sum(topKeep))}, czyli ${fmtPct((sum(topKeep) / tot) * 100)}. ` +
+      (def > 0 ? `Deficyt sektora wyniósł w tym roku ${mld(def)}.` : '');
+    const mxOp = Math.max(...rows.map((r) => Math.max(r.cut, r.keep)));
+    const mxSh = Math.max(...rows.map((r) => r.sh));
+    const bar = (v, mx, cls, txt) => h('td', null, h('span', { class: 'ibar' }, h('span', { class: 'ib ' + cls, style: `--p:${(v / mx).toFixed(4)}` }), h('span', { class: 'ibv', text: txt })));
+    const tbody = h('tbody', null, rows.map((r) => {
+      const tr = h('tr', { tabindex: 0 },
+        h('th', { scope: 'row', text: r.label }),
+        bar(r.cut, mxOp, 'ib-cut', r.cut + '%'),
+        bar(r.keep, mxOp, 'ib-keep', r.keep + '%'),
+        h('td', { class: 'op-amt', text: nf(1).format(r.v / 1000) }),
+        bar(r.sh, mxSh, 'ib-share', fmtPct(r.sh, 1)));
+      bindTip(tr, () => ({ title: r.label, rows: [
+        { cls: 'ib-cut', value: r.cut + '%', label: 'ciąć' },
+        { cls: 'ib-keep', value: r.keep + '%', label: 'nie ciąć' },
+        { cls: 'main', value: mld(r.v), label: `${fmtPct(r.sh, 1)} wydatków` }], note: r.cofogNote }));
+      return tr;
+    }));
+    const covered = (sum(rows) / tot) * 100;
+    $('#op-table').replaceChildren(h('div', { class: 'table-scroll' }, h('table', { class: 'optable' },
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col', text: 'Obszar' }),
+        h('th', { scope: 'col', text: 'Ciąć' }),
+        h('th', { scope: 'col', text: 'Nie ciąć' }),
+        h('th', { scope: 'col', class: 'op-amt', text: `Wydatki ${y}, mld zł` }),
+        h('th', { scope: 'col', text: 'Udział w wydatkach' }))),
+      tbody)));
+    $('#op-notes').replaceChildren(
+      h('p', null, `Pytanie CBOS: „${P.qCut}” oraz „${P.qKeep}” Badanie: ${P.fieldwork}. ${P.answers} „Trudno powiedzieć”: ${P.dontKnow.cut}% i ${P.dontKnow.keep}%. `,
+        'CBOS pytał o „wydatki państwa”, a kwoty obejmują cały sektor publiczny. ',
+        h('a', { href: P.url, text: 'Raport CBOS' }), '.'),
+      h('p', null, `Obszary z pytania obejmują ${fmtPct(covered)} wydatków sektora. Pozostałe ${fmtPct(100 - covered)} to m.in. odsetki od długu, zasiłki chorobowe i renty z tytułu niezdolności do pracy, wsparcie gospodarki poza transportem i rolnictwem, gospodarka komunalna i ochrona środowiska.`),
+      h('details', { class: 'explain' },
+        h('summary', { text: 'Jak przypisaliśmy kategorie z ankiety do danych Eurostatu' }),
+        h('dl', null, P.items.map((it) => [h('dt', { text: it.label }), h('dd', { text: it.cofogNote })]))));
   }
 
   // ---------- Dochody ----------
@@ -1052,7 +1218,9 @@
         h('li', null, h('a', { href: X.nato.url, text: 'NATO, ' + X.nato.title }), ` – ${X.nato.table}. Stan danych na ${d(X.nato.cutoff)}. ${X.nato.note}`),
         b.map((i) => h('li', null, h('a', { href: i.url, text: i.source }), ` – budżet państwa ${i.year} (${i.kind}).`)),
         X.plDebt ? h('li', null, h('a', { href: X.plDebt.url, text: X.plDebt.source }), ` – dług Polski wg definicji krajowej i UE, koniec ${X.plDebt.year} r. (dane wstępne).`) : null,
-        X.plJstReform2025 ? h('li', null, h('a', { href: X.plJstReform2025.url, text: X.plJstReform2025.source }), ' – skutki reformy dochodów samorządów dla budżetu państwa.') : null),
+        X.plJstReform2025 ? h('li', null, h('a', { href: X.plJstReform2025.url, text: X.plJstReform2025.source }), ' – skutki reformy dochodów samorządów dla budżetu państwa; środki z budżetu na spłatę obligacji PFR i Funduszu Przeciwdziałania COVID-19.') : null,
+        X.plBudgetDetail ? h('li', null, h('a', { href: X.plBudgetDetail.url, text: X.plBudgetDetail.source }), ` – koszty obsługi długu Skarbu Państwa, dotacje do FUS i KRUS, subwencje ogólne dla samorządów (${X.plBudgetDetail.year} r.).`) : null,
+        X.cbosCuts ? h('li', null, h('a', { href: X.cbosCuts.url, text: X.cbosCuts.title }), ` – badanie ${X.cbosCuts.fieldwork}.`) : null),
       h('h3', { text: 'Jak liczone są wartości' }),
       h('ul', null,
         h('li', null, 'Wszystkie porównania dotyczą sektora instytucji rządowych i samorządowych (S.13) według ESA 2010. Dane są skonsolidowane, czyli przepływy między instytucjami publicznymi nie są liczone podwójnie.'),
@@ -1062,7 +1230,9 @@
         h('li', null, 'UE-27 to wszystkie kraje Unii liczone łącznie, a nie średnia 27 krajów. Jej % PKB to suma wydatków podzielona przez sumę PKB, więc najwięcej ważą największe gospodarki (Niemcy, Francja, Włochy). Kwoty dla UE-27 są sumą, w euro.'),
         h('li', null, 'Podział wydatków według funkcji (COFOG) Eurostat publikuje z dłuższym opóźnieniem niż sumy. Najnowszy dostępny rok to ' + lastCofog() + '. Suma funkcji może się nieznacznie różnić od wydatków ogółem w gov_10a_main, bo kraje przekazują oba zestawy danych w różnych terminach.'),
         h('li', null, 'Kraje różnie przypisują niektóre wydatki do podkategorii COFOG. Porównania głównych funkcji (zdrowie, edukacja itd.) są pewniejsze niż porównania podkategorii.'),
-        h('li', null, 'Budżet państwa (MF) liczony jest kasowo, według krajowej metodologii, a dane sektora (Eurostat) memoriałowo, według ESA 2010. Zestawienie pokazuje skalę, ale nie jest uzgodnieniem jednych danych z drugimi.')),
+        h('li', null, 'Budżet państwa (MF) liczony jest kasowo, według krajowej metodologii, a dane sektora (Eurostat) memoriałowo, według ESA 2010. Pomost od budżetu do sektora pokazuje skalę, ale nie jest pełnym uzgodnieniem jednych danych z drugimi: pozycję „pozostałe jednostki rządowe i inne zasady liczenia” liczymy jako różnicę.'),
+        h('li', null, 'Podsektory sektora publicznego w Polsce (Eurostat, gov_10a_main): rząd centralny (S.1311), samorządy (S.1313) i fundusze zabezpieczenia społecznego (S.1314: fundusze ZUS i KRUS oraz NFZ). Dane podsektorów są skonsolidowane wewnątrz podsektora, ale nie między podsektorami, dlatego suma podsektorów minus cały sektor to przepływy między nimi.'),
+        h('li', null, 'Kategorie z sondażu CBOS nie mają ścisłych odpowiedników w klasyfikacji COFOG. Przypisanie jest przybliżone i opisane pod tabelą w sekcji „Co ludzie chcą ciąć”.')),
       h('p', { class: 'sub', text: `Dane pobrano z API Eurostatu ${d(E.generated)}. Skrypt: scripts/fetch_data.py.` })
     );
   }
@@ -1114,9 +1284,11 @@
     hideTip();
     setBadges();
     renderScale();
+    renderClaims();
     renderBudget();
     renderRevenue();
     renderExpenditure();
+    renderOpinion();
     AREAS.forEach(renderArea);
     renderBigTable();
   }

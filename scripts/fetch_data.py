@@ -6,7 +6,8 @@ Uruchomienie (z katalogu repozytorium):
 
 Źródła (Eurostat, sektor instytucji rządowych i samorządowych S13, ESA 2010):
   gov_10a_exp   – wydatki wg funkcji (COFOG), mln waluty krajowej
-  gov_10a_main  – dochody i wydatki ogółem, wynik, struktura dochodów
+  gov_10a_main  – dochody i wydatki ogółem, wynik, struktura dochodów;
+                  dla Polski także podsektory (S1311, S1313, S1314)
   gov_10a_taxag – szczegóły podatków (PIT, CIT, akcyza)
   gov_10dd_edpt1 – dług publiczny (% PKB)
   nama_10_gdp   – PKB w cenach bieżących (waluta krajowa i EUR)
@@ -136,6 +137,18 @@ def main():
             if abs(s - codes["TOTAL"]) > max(2.0, 0.002 * codes["TOTAL"]):
                 print(f"UWAGA: {geo} {year} suma funkcji {s:.0f} != TOTAL {codes['TOTAL']:.0f}")
 
+    # --- Polska: podsektory (pomost "budżet państwa -> cały sektor") ---
+    # S1311 rząd centralny (budżet, fundusze w BGK, fundusze celowe, agencje),
+    # S1313 samorządy, S1314 fundusze zabezpieczenia społecznego (FUS, KRUS, NFZ).
+    # Dane podsektorów są skonsolidowane wewnątrz podsektora, ale nie między nimi,
+    # więc suma podsektorów minus S13 = przepływy między podsektorami.
+    m, r = fetch("gov_10a_main", geo="PL", unit="MIO_NAC", sector=["S13", "S1311", "S1313", "S1314"],
+                 na_item=["TE", "TR", "D41PAY"], sinceTimePeriod=SINCE)
+    pl_sub = {}
+    for key, v in r.items():
+        rec = dict(zip(m["dims"], key))
+        nested_set(pl_sub, [rec["time"], rec["sector"], rec["na_item"]], v)
+
     years_main = sorted({y for g in main_data.values() for y, v in g.items() if "TE" in v})
     years_cofog = sorted({y for g in cofog.values() for y, v in g.items() if "TOTAL" in v})
 
@@ -153,6 +166,7 @@ def main():
         "taxag": taxag,
         "cofog": cofog,
         "cofogLabelsEn": cofog_labels,
+        "plSub": pl_sub,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
