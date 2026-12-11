@@ -41,20 +41,20 @@
   const NAMES = {
     PL: 'Polska', DE: 'Niemcy', FR: 'Francja', IT: 'Włochy', ES: 'Hiszpania', NL: 'Holandia',
     SE: 'Szwecja', FI: 'Finlandia', CZ: 'Czechy', SK: 'Słowacja', HU: 'Węgry', RO: 'Rumunia',
-    LT: 'Litwa', LV: 'Łotwa', EE: 'Estonia', EU27_2020: 'Średnia UE-27', NATO_EU_CA: 'NATO bez USA'
+    LT: 'Litwa', LV: 'Łotwa', EE: 'Estonia', EU27_2020: 'UE-27 (łącznie)', NATO_EU_CA: 'NATO bez USA'
   };
   // miejscownik ("w Polsce")
   const LOC = {
     PL: 'w Polsce', DE: 'w Niemczech', FR: 'we Francji', IT: 'we Włoszech', ES: 'w Hiszpanii',
     NL: 'w Holandii', SE: 'w Szwecji', FI: 'w Finlandii', CZ: 'w Czechach', SK: 'na Słowacji',
     HU: 'na Węgrzech', RO: 'w Rumunii', LT: 'na Litwie', LV: 'na Łotwie', EE: 'w Estonii',
-    EU27_2020: 'średnio w UE-27'
+    EU27_2020: 'w UE-27 łącznie'
   };
   // dopełniacz ("poziomu Polski")
   const GEN = {
     PL: 'Polski', DE: 'Niemiec', FR: 'Francji', IT: 'Włoch', ES: 'Hiszpanii', NL: 'Holandii',
     SE: 'Szwecji', FI: 'Finlandii', CZ: 'Czech', SK: 'Słowacji', HU: 'Węgier', RO: 'Rumunii',
-    LT: 'Litwy', LV: 'Łotwy', EE: 'Estonii', EU27_2020: 'średniej UE-27'
+    LT: 'Litwy', LV: 'Łotwy', EE: 'Estonii', EU27_2020: 'UE-27'
   };
   const CUR = { PL: 'zł', SE: 'SEK', CZ: 'CZK', HU: 'HUF', RO: 'RON' };
   const cur = (g) => CUR[g] || '€';
@@ -617,7 +617,11 @@
       tile('Wydatki publiczne', fmtPct(tePct), fmtMoney(te, m), fmtPct(cp('TE'))),
       tile('Dochody publiczne', fmtPct(pct(tr)), fmtMoney(tr, m), fmtPct(cp('TR'))),
       tile(b9 != null && b9 >= 0 ? 'Nadwyżka sektora' : 'Deficyt sektora', fmtSignedPct(pct(b9)), fmtMoney(b9, m), fmtSignedPct(cp('B9'))),
-      tile('Dług publiczny', fmtPct(debtM), null, fmtPct(debtC)),
+      // Eurostat = definicja UE (EDP). Dla Polski dopisujemy dług wg definicji krajowej (PDP), do którego odnosi się limit konstytucyjny.
+      tile('Dług publiczny (def. UE)', fmtPct(debtM),
+        m === 'PL' && X.plDebt && String(X.plDebt.year) === y && gdpNac('PL', y)
+          ? `definicja krajowa: ${fmtPct((X.plDebt.pdp / gdpNac('PL', y)) * 100)}` : null,
+        fmtPct(debtC)),
       tile('Odsetki od długu', fmtPct(pct(intr)), fmtMoney(intr, m), fmtPct(cp('D41PAY'))),
       tile('Wydatki na mieszkańca', fmtPerCap(capEur(m), 'eur'),
         capPps(m) != null ? fmtPerCap(capPps(m), 'pps') + ' wg siły nabywczej' : null,
@@ -656,13 +660,55 @@
       h('p', { class: 'sub' },
         `Budżet państwa w 2025 r.: ${b.kind} wg MF. Sektor publiczny w 2025 r.: Eurostat. `,
         plan ? `Ustawa budżetowa na 2026 r. zakłada dochody ${fmtB(plan.revenue)}, wydatki ${fmtB(plan.expenditure)} i deficyt do ${fmtB(plan.deficit)}. ` : '',
-        'Budżet państwa nie jest prostym wycinkiem sektora: część jego wydatków to przelewy do innych instytucji, np. dotacja do FUS czy subwencja oświatowa dla samorządów.'),
+        'Budżet państwa nie jest prostym wycinkiem sektora: część jego wydatków to przelewy do innych instytucji, np. dotacja do FUS czy subwencja ogólna dla samorządów.'),
       h('div', { id: 'pl-budget-table' }));
-    pairedBars(chart, { rows, fmt: fmtB, aName: 'Cały sektor publiczny (ESA 2010)', bName: 'Budżet państwa (ustawa budżetowa)' });
+    pairedBars(chart, { rows, fmt: fmtB, aName: 'Cały sektor publiczny (ESA 2010)', bName: 'Budżet państwa (wykonanie wg MF)' });
     tableView($('#pl-budget-table'), 'plb', {
-      head: ['2025, mld zł', 'Cały sektor publiczny', 'Budżet państwa'],
+      head: ['2025, mld zł', 'Cały sektor publiczny', 'Budżet państwa (wykonanie)'],
       rows: rows.map((r) => [r.label, nf(1).format(r.a), nf(1).format(r.b)])
     });
+    renderTwoDefs(b, b9, y);
+  }
+
+  /** Dwa deficyty (budżet / sektor) i dwa długi (PDP / EDP) – najczęstsze źródło sprzecznych liczb. */
+  function renderTwoDefs(b, b9, y) {
+    const card = $('#pl-two-card');
+    const d = X.plDebt, r = X.plJstReform2025, g = gdpNac('PL', y);
+    if (!d || String(d.year) !== y || !g || b9 == null) { card.hidden = true; return; }
+    card.hidden = false;
+    const mld = (mln) => nf(1).format(mln / 1000) + ' mld zł';
+    const pctOf = (mln, base) => fmtPct((mln / base) * 100);
+    const gap = d.edp - d.pdp;
+    const rest = gap - d.gap.reduce((s, i) => s + i.v, 0);
+    const p = (...kids) => h('p', null, ...kids);
+    const st = (t) => h('strong', { text: t });
+    // replaceChildren wstawiłby null jako tekst, dlatego filter(Boolean).
+    $('#pl-two').replaceChildren(...[
+      h('h4', { text: 'Deficyt' }),
+      p(st(`Budżetu państwa: ${nf(1).format(b.deficit)} mld zł.`),
+        ' Różnica między dochodami a wydatkami samego budżetu, liczona kasowo (MF).'),
+      p(st(`Całego sektora publicznego: ${mld(-b9)}, czyli ${pctOf(-b9, g)} PKB.`),
+        ' Obejmuje też NFZ, FUS w ZUS, samorządy i fundusze w BGK, a koszty i dochody przypisuje do roku, którego dotyczą (ESA 2010). Do tej liczby odnosi się unijny limit 3% PKB.'),
+      p('W 2025 r. obie kwoty są podobne, ale to zbieg okoliczności. Dotacja z budżetu do FUS powiększa deficyt budżetu, a deficytu sektora nie zmienia, bo pieniądze nie wychodzą poza sektor. ',
+        'Odwrotnie z funduszami w BGK, np. Funduszem Wsparcia Sił Zbrojnych: ich deficyt nie trafia do budżetu, ale liczy się w sektorze.'),
+      r ? h('h4', { text: 'Zmiana zasad między latami' }) : null,
+      r ? p(`Od 2025 r. samorządy dostają większą część PIT. Według MF dochody budżetu państwa były przez to o ok. ${nf(1).format(r.stateBudgetRevenueLoss)} mld zł niższe, niż byłyby bez reformy, a samorządy uzyskały z PIT ${nf(1).format(r.jstPitRevenue)} mld zł. `,
+        'Pieniądze przesunęły się wewnątrz sektora. Porównanie dochodów budżetu z 2024 i 2025 r. pokazuje więc głównie zmianę podziału PIT, a nie spadek wpływów z podatków. ',
+        h('a', { href: r.url, text: 'Źródło: MF' }), '.') : null,
+      h('h4', { text: 'Dług' }),
+      p(st(`Państwowy dług publiczny (definicja krajowa): ${mld(d.pdp)}, ${pctOf(d.pdp, g)} PKB.`),
+        ' Do niego odnosi się limit z art. 216 ust. 5 Konstytucji: 60% PKB.'),
+      p(st(`Dług sektora według definicji UE: ${mld(d.edp)}, ${pctOf(d.edp, g)} PKB.`),
+        ' Tę liczbę podaje Eurostat (kafel „Dług publiczny (def. UE)” na górze strony) i do niej odnosi się unijny próg 60% PKB.'),
+      p(`Różnica, ${mld(gap)}, to głównie zadłużenie funduszy w BGK i obligacje PFR, których definicja krajowa nie obejmuje:`),
+      h('ul', null,
+        d.gap.map((i) => h('li', { text: `${i.label}: ${mld(i.v)}` })),
+        Math.abs(rest) >= 500 ? h('li', { text: `pozostałe różnice (per saldo): ${mld(rest)}` }) : null),
+      p('Ten dług nie jest ukryty: MF i Eurostat publikują go co kwartał. Nie wlicza się tylko do państwowego długu publicznego, od którego liczy się limit konstytucyjny.'),
+      h('p', { class: 'sub' },
+        'Dług: ', h('a', { href: d.url, text: d.source }), ', dane wstępne. ',
+        `% PKB liczymy z PKB według Eurostatu. MF liczy z wcześniejszego szacunku PKB GUS i podaje ${pctOf(d.pdp, d.gdpMf)} oraz ${pctOf(d.edp, d.gdpMf)}.`)
+    ].filter(Boolean));
   }
 
   // ---------- Dochody ----------
@@ -782,7 +828,7 @@
       id: 'edukacja', code: 'GF09', title: 'Edukacja', noun: 'edukację',
       intro: 'Przedszkola, szkoły podstawowe i średnie, uczelnie, a także usługi pomocnicze (dowozy, stołówki, internaty) i administracja oświaty. Liczą się tylko pieniądze publiczne: korepetycje czy czesne w prywatnych szkołach nie są tu wliczone.',
       notes: () => [
-        h('p', null, h('strong', { text: 'Kto płaci w Polsce. ' }), 'Przedszkola i szkoły prowadzą samorządy. Dostają na to subwencję oświatową z budżetu państwa i dokładają własne pieniądze. Uczelnie publiczne finansuje głównie budżet państwa.'),
+        h('p', null, h('strong', { text: 'Kto płaci w Polsce. ' }), 'Przedszkola i szkoły prowadzą samorządy. Do 2024 r. dostawały na to subwencję oświatową z budżetu państwa i dokładały własne pieniądze. Od 2025 r. osobnej subwencji oświatowej nie ma: potrzeby oświatowe to jeden ze składników, z których państwo wylicza, ile pieniędzy powinien mieć samorząd. Pokrywa je udział w PIT i CIT, a gdy nie wystarcza, subwencja ogólna. Uczelnie publiczne finansuje głównie budżet państwa.'),
         h('p', null, h('strong', { text: 'Ostrożnie z poziomami kształcenia. ' }), 'Podział na poziomy opiera się na międzynarodowej klasyfikacji ISCED, a systemy szkolne krajów się różnią. Na przykład klasy 7–8 polskiej szkoły podstawowej odpowiadają w ISCED poziomowi średniemu. Dlatego porównania podkategorii są mniej pewne niż porównanie całej edukacji.')
       ]
     },
@@ -792,8 +838,9 @@
       notes: () => [
         h('h4', { text: 'Dlaczego NATO podaje więcej niż Eurostat?' }),
         h('p', null, h('strong', { text: 'Moment zaksięgowania sprzętu. ' }), 'Eurostat (COFOG, zasady rachunków narodowych) księguje zakup sprzętu wojskowego, gdy sprzęt zostaje dostarczony. NATO liczy płatności w danym roku, łącznie z zaliczkami na sprzęt, który dopiero przyjedzie. Kraj, który dużo zamawia i płaci z góry, ma w danych NATO wyższe wydatki. Różnica wyrównuje się, gdy sprzęt jest dostarczany.'),
-        h('p', null, h('strong', { text: 'Zakres. ' }), 'NATO wlicza emerytury wojskowe, które w COFOG są w ochronie socjalnej, i opiekę zdrowotną żołnierzy, która w COFOG jest w zdrowiu. Do NATO trafiają też wydatki na niektóre formacje spoza MON, jeśli są szkolone i wyposażone jak wojsko.'),
-        h('p', null, h('strong', { text: 'Inny mianownik. ' }), 'NATO liczy udział w PKB według własnej metody (w raporcie z 2026 r. na podstawie PKB w cenach z 2021 r.) i korzysta z innych prognoz PKB. Lata 2025–2026 to szacunki.'),
+        h('p', null, h('strong', { text: 'Zakres. ' }), 'NATO wlicza emerytury wojskowe, które w COFOG są w ochronie socjalnej, i opiekę zdrowotną żołnierzy, która w COFOG jest w zdrowiu. Do NATO trafiają też wydatki na niektóre formacje spoza MON, jeśli są szkolone i wyposażone jak wojsko. W drugą stronę: NATO nie wlicza obrony cywilnej, którą COFOG zalicza do obronności.'),
+        h('p', null, h('strong', { text: 'Porównuj ten sam rok. ' }), 'Eurostat publikuje podział wydatków według funkcji z ponadrocznym opóźnieniem, a NATO podaje też szacunki na bieżący i przyszły rok. Zestawienie najnowszej liczby NATO z najnowszą liczbą Eurostatu porównuje więc różne lata. Dla Polski w 2024 r. to 2,93% PKB według Eurostatu i 3,75% według NATO.'),
+        h('p', null, h('strong', { text: 'PKB to nie jest źródło różnicy. ' }), 'NATO podaje udział w PKB „w cenach z 2021 r.”, ale wynik praktycznie nie różni się od udziału w cenach bieżących. Kwota NATO dla Polski za 2025 r. (166,0 mld zł) podzielona przez PKB z Eurostatu daje 4,24% PKB, a NATO podaje 4,25%. Różnica bierze się z definicji i momentu zaksięgowania, opisanych wyżej.'),
         h('blockquote', null, '„Defence expenditure data published by NATO are broadly similar in scope to COFOG Defence but are defined as payments made by national governments […]. In contrast, COFOG defence data follow national accounts (accrual) definition of the time of recording, which typically implies the recording of the impact of military equipment upon its delivery.” ',
           h('a', { href: X?.eurostatDefenceNote?.url || '#', text: 'Eurostat, Statistics Explained' }))
       ]
@@ -865,14 +912,22 @@
       if (old != null && vm) txt += ` Największa część to emerytury i inne świadczenia na starość: ${fmtPct(conv(old, m, y, 'gdp'))} PKB, czyli ${nf(0).format((old / vm) * 100)}% całej kategorii. Rodzina i dzieci to ${fmtPct(conv(fam, m, y, 'gdp'))} PKB, a pomoc społeczna w wąskim sensie (wykluczenie społeczne) ${fmtPct(conv(excl, m, y, 'gdp'))} PKB.`;
     }
     if (a.nato) {
+      // Najpierw ten sam rok co Eurostat, dopiero potem najnowsza wartość NATO.
+      const nSame = natoVal(m, y);
+      if (nSame != null) txt += ` Według definicji NATO w tym samym ${y} r.: ${fmtPct(nSame, 2)} PKB.`;
       const ny = Math.min(Math.max(+state.year, X.nato.years[0]), X.nato.years[X.nato.years.length - 1]);
       const nv = natoVal(m, ny);
-      if (nv != null) txt += ` Według NATO wydatki obronne ${LOC[m]} wyniosły w ${ny} r. ${fmtPct(nv, 2)} PKB${ny >= X.nato.estimateFrom ? ' (szacunek)' : ''}.`;
+      if (nv != null && ny !== +y) {
+        txt += ny >= X.nato.estimateFrom
+          ? ` Szacunek NATO na ${ny} r.: ${fmtPct(nv, 2)} PKB (Eurostat nie podał jeszcze danych za ten rok).`
+          : ` Według NATO w ${ny} r.: ${fmtPct(nv, 2)} PKB.`;
+      }
     }
     q('insight').textContent = txt;
 
     q('tiles').replaceChildren(
-      tile('Wydatki publiczne', fmtMoney(vm, m), null, same ? null : fmtMoney(vc, c)),
+      // Bez porównania: kwoty różnych krajów (i sumy UE-27 w euro) nie są porównywalne.
+      tile('Wydatki publiczne', fmtMoney(vm, m), m === EU ? 'suma wszystkich krajów UE' : null, null),
       tile('Udział w PKB', fmtPct(pctM), null, same ? null : fmtPct(pctC)),
       tile('Na mieszkańca, wg siły nabywczej', fmtPerCap(ppsM, 'pps'), m === EU ? null : fmtNatPerCap(vm, m, y) + ' rocznie', same ? null : fmtPerCap(ppsC, 'pps')),
       tile('Udział we wszystkich wydatkach', fmtPct(tm ? (vm / tm) * 100 : null), null, same ? null : fmtPct(tc ? (vc / tc) * 100 : null))
@@ -926,7 +981,7 @@
     if (a.nato) {
       const n = X.nato;
       const ny = Math.min(Math.max(+state.year, n.years[0]), n.years[n.years.length - 1]);
-      q('nato-sub').textContent = `${ny} r.${ny >= n.estimateFrom ? ' (szacunek NATO)' : ''}, % PKB. Wydatki obronne według definicji NATO („core defence expenditure”). Brak średniej UE, bo nie wszystkie kraje UE są w NATO.`;
+      q('nato-sub').textContent = `${ny} r.${ny >= n.estimateFrom ? ' (szacunek NATO)' : ''}, % PKB. Wydatki obronne według definicji NATO („core defence expenditure”). Brak wartości dla UE-27, bo nie wszystkie kraje UE są w NATO.`;
       const nrows = Object.keys(n.values).map((g) => ({ geo: g, v: natoVal(g, ny) }));
       rankBars(q('nato-rank'), { rows: nrows, fmt: (v) => fmtPct(v, 2) });
       tableView(q('nato-table'), 'nato', {
@@ -939,7 +994,7 @@
         const natoSer = { name: 'NATO', cls: 'alt', prio: 0, estFrom: n.estimateFrom, pts: n.years.map((yy, i) => [yy, n.values[m][i]]) };
         lineChart(q('nvc'), { series: [cofSer, natoSer], fmt: (v) => fmtPct(v, 2), tickFmt: pctTick, ariaLabel: 'Wydatki na obronność w % PKB według Eurostatu i NATO' });
       } else {
-        q('nvc').replaceChildren(h('p', { class: 'sub', text: 'NATO nie publikuje tej wartości dla średniej UE. Wybierz kraj.' }));
+        q('nvc').replaceChildren(h('p', { class: 'sub', text: 'NATO nie publikuje tej wartości dla UE-27. Wybierz kraj.' }));
       }
     }
 
@@ -995,14 +1050,16 @@
         ds('nama_10_pe', 'liczba ludności'),
         ds('prc_ppp_ind', 'parytety siły nabywczej (PPS)'),
         h('li', null, h('a', { href: X.nato.url, text: 'NATO, ' + X.nato.title }), ` – ${X.nato.table}. Stan danych na ${d(X.nato.cutoff)}. ${X.nato.note}`),
-        b.map((i) => h('li', null, h('a', { href: i.url, text: i.source }), ` – budżet państwa ${i.year} (${i.kind}).`))),
+        b.map((i) => h('li', null, h('a', { href: i.url, text: i.source }), ` – budżet państwa ${i.year} (${i.kind}).`)),
+        X.plDebt ? h('li', null, h('a', { href: X.plDebt.url, text: X.plDebt.source }), ` – dług Polski wg definicji krajowej i UE, koniec ${X.plDebt.year} r. (dane wstępne).`) : null,
+        X.plJstReform2025 ? h('li', null, h('a', { href: X.plJstReform2025.url, text: X.plJstReform2025.source }), ' – skutki reformy dochodów samorządów dla budżetu państwa.') : null),
       h('h3', { text: 'Jak liczone są wartości' }),
       h('ul', null,
         h('li', null, 'Wszystkie porównania dotyczą sektora instytucji rządowych i samorządowych (S.13) według ESA 2010. Dane są skonsolidowane, czyli przepływy między instytucjami publicznymi nie są liczone podwójnie.'),
         h('li', null, '% PKB liczymy z kwot Eurostatu i najnowszego PKB (nama_10_gdp). Dlatego wartości mogą się różnić o 0,1–0,2 pkt proc. od tabel Eurostatu, liczonych z wcześniejszą wersją PKB.'),
         h('li', null, 'Na mieszkańca w euro: kwota w walucie krajowej przeliczona po średnim kursie roku (z relacji PKB w walucie krajowej do PKB w euro) i podzielona przez liczbę ludności.'),
         h('li', null, 'PPS (standard siły nabywczej) to umowna waluta, która usuwa różnice w poziomie cen między krajami. 1000 PPS kupuje w każdym kraju tyle samo. Przeliczamy parytetem dla całego PKB.'),
-        h('li', null, 'UE-27 to suma krajów Unii, więc jej % PKB jest średnią ważoną wielkością gospodarek.'),
+        h('li', null, 'UE-27 to wszystkie kraje Unii liczone łącznie, a nie średnia 27 krajów. Jej % PKB to suma wydatków podzielona przez sumę PKB, więc najwięcej ważą największe gospodarki (Niemcy, Francja, Włochy). Kwoty dla UE-27 są sumą, w euro.'),
         h('li', null, 'Podział wydatków według funkcji (COFOG) Eurostat publikuje z dłuższym opóźnieniem niż sumy. Najnowszy dostępny rok to ' + lastCofog() + '. Suma funkcji może się nieznacznie różnić od wydatków ogółem w gov_10a_main, bo kraje przekazują oba zestawy danych w różnych terminach.'),
         h('li', null, 'Kraje różnie przypisują niektóre wydatki do podkategorii COFOG. Porównania głównych funkcji (zdrowie, edukacja itd.) są pewniejsze niż porównania podkategorii.'),
         h('li', null, 'Budżet państwa (MF) liczony jest kasowo, według krajowej metodologii, a dane sektora (Eurostat) memoriałowo, według ESA 2010. Zestawienie pokazuje skalę, ale nie jest uzgodnieniem jednych danych z drugimi.')),

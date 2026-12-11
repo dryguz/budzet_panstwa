@@ -273,7 +273,7 @@
         "revenue": 594.5,
         "expenditure": 870.2,
         "deficit": 275.7,
-        "source": "Ministerstwo Finansów – sprawozdania z wykonania budżetu państwa za 2025 r.",
+        "source": "Ministerstwo Finansów – sprawozdanie operatywne z wykonania budżetu państwa za I–XII 2025 r.",
         "url": "https://www.gov.pl/web/finanse/sprawozdania-miesieczne-2025"
       },
       {
@@ -290,5 +290,43 @@
   "eurostatDefenceNote": {
     "url": "https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/142321.pdf",
     "quote": "Defence expenditure data published by NATO are broadly similar in scope to COFOG Defence but are defined as payments made by national governments to meet the needs of the armed forces. In contrast, COFOG defence data follow national accounts (accrual) definition of the time of recording, which typically implies the recording of the impact of military equipment upon its delivery. [...] Some items included in defence expenditure according to the NATO methodology are allocated to other COFOG divisions [...] such as military pensions (Division 10 - Social protection) or healthcare expenditure for military personnel (Division 07 - Health)."
+  },
+  "plDebt": {
+    "year": 2025,
+    "note": "Stan na koniec 2025 r., mln zł, dane wstępne. gdpMf: wstępny PKB GUS, z którego MF liczy % PKB w biuletynie (49,1% i 59,97%). Strona liczy % PKB z PKB Eurostatu.",
+    "pdp": 1913526.0,
+    "edp": 2335153.6,
+    "gdpMf": 3894000.0,
+    "gap": [
+      {
+        "label": "Fundusz Przeciwdziałania COVID-19 (BGK)",
+        "v": 208312.5
+      },
+      {
+        "label": "Fundusz Wsparcia Sił Zbrojnych (BGK)",
+        "v": 80888.4
+      },
+      {
+        "label": "Krajowy Fundusz Drogowy (BGK)",
+        "v": 70369.3
+      },
+      {
+        "label": "Fundusz Pomocy (BGK)",
+        "v": 26562.7
+      },
+      {
+        "label": "Obligacje Polskiego Funduszu Rozwoju (tarcza finansowa)",
+        "v": 23900.0
+      }
+    ],
+    "source": "Ministerstwo Finansów – Zadłużenie sektora finansów publicznych IV kw. 2025, biuletyn kwartalny (31 marca 2026 r.), tablica 3",
+    "url": "https://www.gov.pl/attachment/cd585192-94d1-4015-bb8f-0e2b4453fd98"
+  },
+  "plJstReform2025": {
+    "note": "Reforma dochodów JST: od 2025 r. udział samorządów w PIT liczony od dochodów podatników. Kwoty w mld zł.",
+    "stateBudgetRevenueLoss": 102.5,
+    "jstPitRevenue": 174.1,
+    "source": "Ministerstwo Finansów – Szacunkowe wykonanie budżetu państwa w 2025 r.",
+    "url": "https://www.gov.pl/web/finanse/szacunkowe-wykonanie-budzetu-panstwa-w-2025-r"
   }
 }
