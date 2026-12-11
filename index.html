@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Na co idą publiczne pieniądze? Finanse publiczne Polski na tle Europy</title>
+<meta name="description" content="Skala wydatków publicznych, źródła dochodów i struktura wydatków Polski w porównaniu z wybranymi krajami Europy: zdrowie, edukacja, obronność, ochrona socjalna. Dane Eurostatu i NATO.">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#skala">Przejdź do treści</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <p class="kicker">Finanse publiczne w liczbach</p>
+    <h1>Ile wydaje państwo, skąd ma pieniądze i&nbsp;na co je przeznacza</h1>
+    <p class="lede">Polska na tle wybranych krajów Europy. Liczby obejmują cały sektor publiczny
+      (budżet państwa, NFZ, ZUS, samorządy i&nbsp;fundusze), a&nbsp;nie tylko budżet państwa.
+      <a href="#budzet-vs-sektor">Dlaczego tak?</a></p>
+  </div>
+</header>
+
+<div class="controls" role="region" aria-label="Ustawienia widoku">
+  <div class="wrap controls-row">
+    <label class="ctl"><span>Kraj</span><select id="sel-main"></select></label>
+    <label class="ctl"><span>Porównaj z</span><select id="sel-comp"></select></label>
+    <label class="ctl"><span>Rok</span><select id="sel-year"></select></label>
+    <label class="ctl"><span>Jednostka porównań</span>
+      <select id="sel-unit">
+        <option value="gdp">% PKB</option>
+        <option value="share">% całości (wydatków lub dochodów)</option>
+        <option value="pps">na mieszkańca, wg siły nabywczej (PPS)</option>
+        <option value="eur">na mieszkańca, w euro</option>
+      </select>
+    </label>
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Przełącz motyw jasny/ciemny">◐</button>
+  </div>
+  <nav class="wrap section-nav" aria-label="Sekcje">
+    <a href="#skala">Skala</a>
+    <a href="#budzet-vs-sektor">Budżet a&nbsp;sektor</a>
+    <a href="#dochody">Dochody</a>
+    <a href="#wydatki">Wydatki</a>
+    <a href="#zdrowie">Zdrowie</a>
+    <a href="#edukacja">Edukacja</a>
+    <a href="#obronnosc">Obronność</a>
+    <a href="#socjalna">Ochrona socjalna</a>
+    <a href="#tabela">Tabela</a>
+    <a href="#zrodla">Źródła</a>
+  </nav>
+</div>
+
+<main id="app">
+  <p class="loading" id="loading">Wczytywanie danych…</p>
+
+  <section id="skala" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Skala</h2>
+        <span class="badge" data-year="main"></span>
+      </header>
+      <div class="hero" id="hero"></div>
+      <div class="tiles" id="scale-tiles"></div>
+      <div class="grid-2">
+        <figure class="card">
+          <figcaption><h3>Wydatki publiczne ogółem</h3><p class="sub">% PKB</p></figcaption>
+          <div class="chart" id="chart-te"></div>
+        </figure>
+        <figure class="card">
+          <figcaption><h3>Deficyt (−) lub nadwyżka (+) sektora</h3><p class="sub">% PKB</p></figcaption>
+          <div class="chart" id="chart-b9"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="budzet-vs-sektor" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head"><h2>Budżet państwa to nie wszystko</h2></header>
+      <div class="prose">
+        <p>„Budżet państwa” z&nbsp;ustawy budżetowej to tylko część pieniędzy publicznych. Duża część wydatków
+          przechodzi przez instytucje, które mają własne plany finansowe:</p>
+        <ul>
+          <li><strong>Zdrowie</strong>: leczenie finansuje głównie Narodowy Fundusz Zdrowia ze składki zdrowotnej,
+            a&nbsp;budżet państwa tylko go dotuje.</li>
+          <li><strong>Emerytury i&nbsp;renty</strong> wypłaca ZUS z&nbsp;Funduszu Ubezpieczeń Społecznych:
+            ze składek i&nbsp;z&nbsp;dotacji z&nbsp;budżetu.</li>
+          <li><strong>Szkoły</strong> prowadzą samorządy. Pieniądze biorą głównie z&nbsp;subwencji oświatowej
+            z&nbsp;budżetu państwa i&nbsp;z&nbsp;dochodów własnych.</li>
+          <li><strong>Obronność</strong> finansuje budżet MON i&nbsp;Fundusz Wsparcia Sił Zbrojnych w&nbsp;BGK,
+            który działa poza budżetem państwa.</li>
+        </ul>
+        <p>W każdym kraju ten podział wygląda inaczej. W&nbsp;Niemczech dużą część wydatków ponoszą landy,
+          a&nbsp;w&nbsp;Szwecji gminy. Dlatego porównania na tej stronie dotyczą <strong>całego sektora instytucji
+          rządowych i&nbsp;samorządowych</strong>. Eurostat liczy go w&nbsp;każdym kraju tą samą metodą (ESA 2010).
+          Przepływy między instytucjami, np. dotacja z&nbsp;budżetu do FUS, są przy tym liczone tylko raz.</p>
+      </div>
+      <figure class="card" id="pl-budget-card">
+        <figcaption><h3>Polska: budżet państwa a&nbsp;cały sektor publiczny</h3>
+          <p class="sub">mld zł. Budżet państwa w&nbsp;ujęciu kasowym (MF), sektor w&nbsp;ujęciu memoriałowym (Eurostat, ESA 2010).</p></figcaption>
+        <div id="pl-budget"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="dochody" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Skąd są pieniądze</h2>
+        <span class="badge" data-year="main"></span>
+      </header>
+      <p class="insight" id="rev-insight"></p>
+      <figure class="card">
+        <figcaption><h3>Struktura dochodów</h3><p class="sub">100% = wszystkie dochody sektora publicznego</p></figcaption>
+        <div id="rev-seg"></div>
+      </figure>
+      <figure class="card">
+        <figcaption><h3>Dochody według źródła</h3><p class="sub" data-unit-label="rev"></p></figcaption>
+        <p class="notice" data-pps-notice hidden></p>
+        <div id="rev-bars"></div>
+        <div id="rev-table"></div>
+      </figure>
+      <details class="explain">
+        <summary>Co oznaczają poszczególne pozycje?</summary>
+        <dl>
+          <dt>VAT</dt><dd>Podatek od towarów i&nbsp;usług. W&nbsp;Polsce jest to największe pojedyncze źródło podatków.</dd>
+          <dt>Akcyza</dt><dd>Podatek od wybranych wyrobów: paliw, alkoholu, wyrobów tytoniowych, energii i&nbsp;innych.</dd>
+          <dt>Inne podatki od produkcji i&nbsp;importu</dt><dd>M.in. podatek od nieruchomości płacony przez firmy, podatki i&nbsp;opłaty związane z&nbsp;zanieczyszczeniem środowiska, podatek od gier i&nbsp;inne podatki od produktów i&nbsp;produkcji.</dd>
+          <dt>Podatek od dochodów osobistych (PIT)</dt><dd>Obejmuje też podatki od dochodów z&nbsp;kapitału płacone przez osoby fizyczne.</dd>
+          <dt>Składki na ubezpieczenia społeczne</dt><dd>W&nbsp;Polsce: składki emerytalne, rentowe, chorobowe i&nbsp;wypadkowe do ZUS i&nbsp;KRUS oraz składka zdrowotna do NFZ.</dd>
+          <dt>Sprzedaż usług i&nbsp;opłaty</dt><dd>Np. bilety komunikacji miejskiej, opłaty za wodę i&nbsp;odpady, usługi świadczone przez jednostki publiczne.</dd>
+          <dt>Transfery</dt><dd>M.in. środki z&nbsp;Unii Europejskiej, które trafiają do sektora publicznego, oraz inne transfery bieżące i&nbsp;kapitałowe.</dd>
+        </dl>
+      </details>
+    </div>
+  </section>
+
+  <section id="wydatki" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Na co idą pieniądze</h2>
+        <span class="badge" data-year="cofog"></span>
+      </header>
+      <p class="notice" data-cofog-notice hidden></p>
+      <p class="insight" id="exp-insight"></p>
+      <figure class="card">
+        <figcaption><h3>Struktura wydatków</h3><p class="sub">100% = wszystkie wydatki sektora publicznego</p></figcaption>
+        <div id="exp-seg"></div>
+      </figure>
+      <figure class="card">
+        <figcaption><h3>Wydatki według funkcji</h3><p class="sub" data-unit-label="exp"></p>
+          <p class="hint">Kliknij funkcję, żeby zobaczyć jej części.</p></figcaption>
+        <p class="notice" data-pps-notice hidden></p>
+        <div id="exp-bars"></div>
+        <div id="exp-table"></div>
+      </figure>
+    </div>
+  </section>
+
+  <div id="areas"></div>
+
+  <section id="tabela" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Wszystkie kraje w&nbsp;jednej tabeli</h2>
+        <span class="badge" data-year="cofog"></span>
+      </header>
+      <p class="sub" data-unit-label="table"></p>
+      <div class="table-scroll" id="big-table"></div>
+    </div>
+  </section>
+
+  <section id="zrodla" class="section" hidden>
+    <div class="wrap prose">
+      <header class="sec-head"><h2>Źródła i metodologia</h2></header>
+      <div id="sources"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Dane: Eurostat, NATO, Ministerstwo Finansów. Kod i&nbsp;skrypt pobierający dane są w&nbsp;repozytorium projektu.</p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
