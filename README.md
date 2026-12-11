@@ -4,17 +4,21 @@ Statyczna strona (GitHub Pages) o finansach publicznych Polski na tle wybranych 
 
 - **skala**: wydatki, dochody, deficyt, dług i odsetki (kwoty, % PKB, na mieszkańca),
 - **budżet państwa a cały sektor publiczny**: dlaczego ustawa budżetowa to tylko część wydatków publicznych,
+  czym różnią się deficyt budżetu i deficyt sektora oraz dług wg definicji krajowej i UE,
 - **dochody** według źródła: VAT, akcyza, PIT, CIT, składki, transfery z UE i inne,
 - **wydatki** według funkcji (COFOG) z podkategoriami,
 - **cztery kluczowe obszary**: ochrona zdrowia, edukacja, obronność (z porównaniem Eurostat a NATO), ochrona socjalna,
 - **tabela** wszystkich krajów.
 
-W menu wybiera się kraj, kraj do porównania (domyślnie średnia UE-27), rok i jednostkę
+W menu wybiera się kraj, kraj do porównania (domyślnie UE-27 łącznie), rok i jednostkę
 (% PKB, % całości, na mieszkańca w PPS lub w euro). Ustawienia trafiają do adresu strony, więc
 konkretny widok można komuś wysłać jako link.
 
 Kraje: Polska, Niemcy, Francja, Włochy, Hiszpania, Holandia, Szwecja, Finlandia, Czechy, Słowacja,
-Węgry, Rumunia, Litwa, Łotwa, Estonia i średnia UE-27.
+Węgry, Rumunia, Litwa, Łotwa, Estonia oraz UE-27.
+
+UE-27 to kraje Unii liczone łącznie, nie średnia 27 krajów: % PKB to suma wydatków podzielona
+przez sumę PKB, więc najwięcej ważą największe gospodarki.
 
 ## Dlaczego cały sektor, a nie „budżet państwa”
 
@@ -28,7 +32,7 @@ sektora instytucji rządowych i samorządowych (S.13, ESA 2010), które publikuj
 | Plik | Źródło |
 |---|---|
 | `data/eurostat.json` | Eurostat: `gov_10a_exp`, `gov_10a_main`, `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind` |
-| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026 według Ministerstwa Finansów |
+| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026, dług Polski wg definicji krajowej i UE (biuletyn kwartalny) oraz skutki reformy dochodów samorządów według Ministerstwa Finansów |
 
 Odświeżenie danych Eurostatu (wymaga tylko Pythona 3, bez dodatkowych pakietów):
 
