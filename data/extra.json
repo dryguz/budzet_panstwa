@@ -328,5 +328,189 @@
     "jstPitRevenue": 174.1,
     "source": "Ministerstwo Finansów – Szacunkowe wykonanie budżetu państwa w 2025 r.",
     "url": "https://www.gov.pl/web/finanse/szacunkowe-wykonanie-budzetu-panstwa-w-2025-r"
+  },
+  "plBudgetDetail": {
+    "year": 2025,
+    "note": "Wybrane wydatki budżetu państwa w 2025 r., wykonanie, mln zł.",
+    "debtService": 72828.3,
+    "fusSubsidy": 64371.4,
+    "ferSubsidy": 26707.1,
+    "jstGeneralSubsidy": 50756.4,
+    "source": "Ministerstwo Finansów – sprawozdanie operatywne z wykonania budżetu państwa za I–XII 2025 r. (tablica zbiorcza dochodów i wydatków)",
+    "url": "https://www.gov.pl/attachment/a10f0b95-3533-4da5-a858-d950243db03d",
+    "debtRepayments": {
+      "note": "Środki z budżetu na spłatę obligacji PFR (tarcze finansowe, z odsetkami) i dla Funduszu Przeciwdziałania COVID-19 (głównie na wykup obligacji), mld zł.",
+      "pfr": 34.6,
+      "fpc": 21.6,
+      "source": "Ministerstwo Finansów – Szacunkowe wykonanie budżetu państwa w 2025 r.",
+      "url": "https://www.gov.pl/web/finanse/szacunkowe-wykonanie-budzetu-panstwa-w-2025-r"
+    }
+  },
+  "cbosCuts": {
+    "title": "CBOS, Komunikat z badań nr 80/2024 „Jak poprawić stan finansów publicznych?”",
+    "url": "https://cbos.pl/SPISKOM.POL/2024/K_080_24.PDF",
+    "fieldwork": "4–14 lipca 2024 r., N = 1076",
+    "answers": "W pytaniu o cięcia można było wskazać do trzech obszarów, w pytaniu o to, czego nie ciąć, więcej niż jeden.",
+    "year": 2024,
+    "qCut": "Gdyby konieczne okazało się ograniczenie wydatków państwa, to w jakich obszarach należy szukać oszczędności?",
+    "qKeep": "A w jakich obszarach, na jakie cele, nie powinno się obecnie ograniczać wydatków?",
+    "note": "Przypisanie kategorii CBOS do funkcji COFOG jest przybliżone (opis w polu cofogNote).",
+    "items": [
+      {
+        "key": "adm",
+        "label": "Administracja publiczna",
+        "short": "administracja",
+        "cut": 56,
+        "keep": 2,
+        "cofog": [
+          "GF0101",
+          "GF0103"
+        ],
+        "cofogNote": "Organy władzy i urzędy, w tym administracja skarbowa i dyplomacja (COFOG 01.1 i 01.3). Koszty obsługi np. ZUS czy NFZ COFOG liczy w funkcjach, którym służą."
+      },
+      {
+        "key": "fam",
+        "label": "Rodzina, w tym 800 plus",
+        "short": "rodzina (w tym 800 plus)",
+        "cut": 31,
+        "keep": 15,
+        "cofog": [
+          "GF1004"
+        ],
+        "cofogNote": "Rodzina i dzieci (COFOG 10.4): m.in. 800 plus i inne świadczenia rodzinne, zasiłki macierzyńskie, żłobki."
+      },
+      {
+        "key": "cul",
+        "label": "Kultura",
+        "short": "kultura",
+        "cut": 22,
+        "keep": 2,
+        "cofog": [
+          "GF0802"
+        ],
+        "cofogNote": "Usługi kulturalne (COFOG 08.2): teatry, muzea, biblioteki, ochrona zabytków."
+      },
+      {
+        "key": "jus",
+        "label": "Wymiar sprawiedliwości",
+        "short": "wymiar sprawiedliwości",
+        "cut": 21,
+        "keep": 4,
+        "cofog": [
+          "GF0303",
+          "GF0304"
+        ],
+        "cofogNote": "Sądy i więziennictwo (COFOG 03.3 i 03.4)."
+      },
+      {
+        "key": "soc",
+        "label": "Pomoc społeczna",
+        "short": "pomoc społeczna",
+        "cut": 17,
+        "keep": 9,
+        "cofog": [
+          "GF1007"
+        ],
+        "cofogNote": "Przeciwdziałanie wykluczeniu społecznemu (COFOG 10.7): m.in. zasiłki z pomocy społecznej."
+      },
+      {
+        "key": "tra",
+        "label": "Drogi, koleje, transport",
+        "short": "transport",
+        "cut": 8,
+        "keep": 11,
+        "cofog": [
+          "GF0405"
+        ],
+        "cofogNote": "Transport (COFOG 04.5)."
+      },
+      {
+        "key": "pol",
+        "label": "Policja, bezpieczeństwo publiczne",
+        "short": "policja i straż pożarna",
+        "cut": 8,
+        "keep": 17,
+        "cofog": [
+          "GF0301",
+          "GF0302"
+        ],
+        "cofogNote": "Policja i straż pożarna (COFOG 03.1 i 03.2)."
+      },
+      {
+        "key": "agr",
+        "label": "Rolnictwo",
+        "short": "rolnictwo",
+        "cut": 8,
+        "keep": 14,
+        "cofog": [
+          "GF0402"
+        ],
+        "cofogNote": "Rolnictwo, leśnictwo, rybołówstwo i łowiectwo (COFOG 04.2)."
+      },
+      {
+        "key": "sci",
+        "label": "Nauka i szkolnictwo wyższe",
+        "short": "nauka i uczelnie",
+        "cut": 5,
+        "keep": 17,
+        "cofog": [
+          "GF0904",
+          "GF0104"
+        ],
+        "cofogNote": "Szkolnictwo wyższe i badania podstawowe (COFOG 09.4 i 01.4)."
+      },
+      {
+        "key": "edu",
+        "label": "Oświata i wychowanie",
+        "short": "oświata",
+        "cut": 5,
+        "keep": 22,
+        "cofog": [
+          "GF09"
+        ],
+        "minus": [
+          "GF0904"
+        ],
+        "cofogNote": "Edukacja bez szkolnictwa wyższego (COFOG 09 bez 09.4): przedszkola, szkoły podstawowe i średnie."
+      },
+      {
+        "key": "pen",
+        "label": "Renty i emerytury",
+        "short": "emerytury i renty",
+        "cut": 5,
+        "keep": 27,
+        "cofog": [
+          "GF1002",
+          "GF1003"
+        ],
+        "cofogNote": "Emerytury i renty rodzinne (COFOG 10.2 i 10.3). Renty z tytułu niezdolności do pracy COFOG łączy z zasiłkami chorobowymi (10.1), dlatego nie są tu wliczone."
+      },
+      {
+        "key": "def",
+        "label": "Wojsko, obrona narodowa",
+        "short": "obronność",
+        "cut": 4,
+        "keep": 49,
+        "cofog": [
+          "GF02"
+        ],
+        "cofogNote": "Obronność (COFOG 02)."
+      },
+      {
+        "key": "hea",
+        "label": "Ochrona zdrowia",
+        "short": "zdrowie",
+        "cut": 1,
+        "keep": 59,
+        "cofog": [
+          "GF07"
+        ],
+        "cofogNote": "Zdrowie (COFOG 07)."
+      }
+    ],
+    "dontKnow": {
+      "cut": 12,
+      "keep": 6
+    }
   }
 }

@@ -45,9 +45,11 @@
   </div>
   <nav class="wrap section-nav" aria-label="Sekcje">
     <a href="#skala">Skala</a>
+    <a href="#liczby">Liczby z&nbsp;dyskusji</a>
     <a href="#budzet-vs-sektor">Budżet a&nbsp;sektor</a>
     <a href="#dochody">Dochody</a>
     <a href="#wydatki">Wydatki</a>
+    <a href="#opinie">Co ciąć?</a>
     <a href="#zdrowie">Zdrowie</a>
     <a href="#edukacja">Edukacja</a>
     <a href="#obronnosc">Obronność</a>
@@ -81,6 +83,18 @@
     </div>
   </section>
 
+  <section id="liczby" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Liczby, które krążą w&nbsp;dyskusjach</h2>
+        <span class="badge">Polska</span>
+      </header>
+      <p class="insight">W sporach o&nbsp;budżet obie strony często mają rację, bo podają liczby liczone według różnych definicji.
+        Każda karta ma własny link (znak #), więc można ją wkleić w&nbsp;dyskusji.</p>
+      <div class="claims" id="claims"></div>
+    </div>
+  </section>
+
   <section id="budzet-vs-sektor" class="section" hidden>
     <div class="wrap">
       <header class="sec-head"><h2>Budżet państwa to nie wszystko</h2></header>
@@ -103,12 +117,12 @@
           rządowych i&nbsp;samorządowych</strong>. Eurostat liczy go w&nbsp;każdym kraju tą samą metodą (ESA 2010).
           Przepływy między instytucjami, np. dotacja z&nbsp;budżetu do FUS, są przy tym liczone tylko raz.</p>
       </div>
-      <figure class="card" id="pl-budget-card">
-        <figcaption><h3>Polska: budżet państwa a&nbsp;cały sektor publiczny</h3>
-          <p class="sub">mld zł. Budżet państwa w&nbsp;ujęciu kasowym (MF), sektor w&nbsp;ujęciu memoriałowym (Eurostat, ESA 2010).</p></figcaption>
+      <figure class="card" id="pomost">
+        <figcaption><h3>Od budżetu państwa do całego sektora: wydatki Polski w&nbsp;2025&nbsp;r.</h3>
+          <p class="sub">mld zł. Budżet państwa w&nbsp;ujęciu kasowym (MF), sektor i&nbsp;jego części w&nbsp;ujęciu memoriałowym (Eurostat, ESA 2010).</p></figcaption>
         <div id="pl-budget"></div>
       </figure>
-      <figure class="card" id="pl-two-card">
+      <figure class="card" id="deficyt-i-dlug">
         <figcaption><h3>Dwa deficyty i&nbsp;dwa długi</h3>
           <p class="sub">Polska, 2025 r. W&nbsp;dyskusjach często zestawia się liczby liczone według różnych definicji.</p></figcaption>
         <div id="pl-two" class="notes"></div>
@@ -166,6 +180,22 @@
         <p class="notice" data-pps-notice hidden></p>
         <div id="exp-bars"></div>
         <div id="exp-table"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section id="opinie" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Co ludzie chcą ciąć, a&nbsp;ile to kosztuje</h2>
+        <span class="badge" id="op-year"></span>
+      </header>
+      <p class="insight" id="op-insight"></p>
+      <figure class="card">
+        <figcaption><h3>Gdzie szukać oszczędności? Odpowiedzi z&nbsp;sondażu CBOS i&nbsp;wydatki sektora publicznego</h3>
+          <p class="sub">„Ciąć” i&nbsp;„Nie ciąć”: % badanych. Można było wskazać kilka obszarów (w&nbsp;pytaniu o&nbsp;cięcia do trzech), dlatego odsetki nie sumują się do 100%. „Udział w&nbsp;wydatkach”: % wszystkich wydatków sektora publicznego.</p></figcaption>
+        <div id="op-table"></div>
+        <div class="notes" id="op-notes"></div>
       </figure>
     </div>
   </section>
