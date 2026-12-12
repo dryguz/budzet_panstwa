@@ -45,6 +45,10 @@ python3 scripts/fetch_data.py
 
 Dane NATO, Ministerstwa Finansów i CBOS w `data/extra.json` aktualizuje się ręcznie.
 
+## Lektury
+
+W [`lektury/`](lektury/README.md) są raporty KE, MF i NIK o strukturze i ściągalności podatków w Polsce i UE. Jest tam też spis innych analiz (MFW, OECD, IBS, EU Tax Observatory) ze streszczeniem, co z nich wynika dla jakości usług publicznych i nierówności. Strona z nich nie korzysta.
+
 ## Podgląd lokalny
 
 Strona wczytuje pliki JSON, więc nie zadziała otwarta bezpośrednio z dysku (`file://`). Trzeba ją uruchomić przez serwer:
