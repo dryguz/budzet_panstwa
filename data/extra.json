@@ -512,5 +512,14 @@
       "cut": 12,
       "keep": 6
     }
+  },
+  "plTeacherRaise2024": {
+    "note": "Podwyżki wynagrodzeń nauczycieli od 1 stycznia 2024 r. i subwencja oświatowa na 2024 r. według MEN.",
+    "raiseExperienced": 30,
+    "raiseBeginners": 33,
+    "eduSubsidy2024": 87983,
+    "eduSubsidyGrowth": 36.2,
+    "source": "Ministerstwo Edukacji – Rozporządzenie płacowe podpisane! Rekordowe podwyżki dla nauczycieli i rekordowy wzrost subwencji oświatowej",
+    "url": "https://www.gov.pl/web/edukacja/rozporzadzenie-placowe-podpisane-rekordowe-podwyzki-dla-nauczycieli-i-rekordowy-wzrost-subwencji-oswiatowej"
   }
 }
