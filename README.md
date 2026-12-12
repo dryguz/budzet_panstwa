@@ -1,6 +1,7 @@
 # Budżet państwa w liczbach
 
-Statyczna strona (GitHub Pages) o finansach publicznych Polski na tle wybranych krajów Europy:
+Statyczna strona (GitHub Pages) o finansach publicznych Polski na tle wybranych krajów Europy.
+Strona główna (przegląd) pokazuje:
 
 - **skala**: wydatki, dochody, deficyt, dług i odsetki (kwoty, % PKB, na mieszkańca),
 - **liczby, które krążą w dyskusjach**: pary liczb, które obie są prawdziwe, ale liczone według różnych
@@ -10,12 +11,25 @@ Statyczna strona (GitHub Pages) o finansach publicznych Polski na tle wybranych 
 - **dochody** według źródła: VAT, akcyza, PIT, CIT, składki, transfery z UE i inne,
 - **wydatki** według funkcji (COFOG) z podkategoriami,
 - **co ludzie chcą ciąć, a ile to kosztuje**: odpowiedzi z sondażu CBOS zestawione z wydatkami na te obszary,
-- **cztery kluczowe obszary**: ochrona zdrowia, edukacja, obronność (z porównaniem Eurostat a NATO), ochrona socjalna,
+- **pięć dziedzin**: karty z linkami do osobnych stron,
 - **tabela** wszystkich krajów.
+
+Każda dziedzina ma osobną stronę: [emerytury i świadczenia](emerytury-i-swiadczenia/), [zdrowie](zdrowie/),
+[edukacja](edukacja/), [obronność](obronnosc/) i [środowisko](srodowisko/). Na każdej są:
+
+- najważniejsze liczby i miejsce na tle Europy (ranking i trend),
+- **liczby z dyskusji** dla tej dziedziny, np. NATO a Eurostat, dotacja do ZUS, wydatki na ucznia,
+- część właściwa dziedzinie: kto płaci za leczenie (państwo czy pacjent, rachunki zdrowia SHA),
+  wydatki na ucznia według poziomu kształcenia, Eurostat a NATO, podatki ekologiczne a wydatki
+  na środowisko, liczba osób starszych na 100 osób w wieku produkcyjnym,
+- **na co idą pieniądze**: według celu (podkategorie COFOG) i według rodzaju wydatku
+  (wynagrodzenia, zakupy, świadczenia, inwestycje, dotacje),
+- **kto wydaje w Polsce**: rząd centralny, samorządy, fundusze ZUS i KRUS oraz NFZ, minus przepływy między nimi,
+- objaśnienia i źródła.
 
 W menu wybiera się kraj, kraj do porównania (domyślnie UE-27 łącznie), rok i jednostkę
 (% PKB, % całości, na mieszkańca w PPS lub w euro). Ustawienia trafiają do adresu strony, więc
-konkretny widok można komuś wysłać jako link.
+konkretny widok można komuś wysłać jako link. Linki między stronami zachowują te ustawienia.
 
 Kraje: Polska, Niemcy, Francja, Włochy, Hiszpania, Holandia, Szwecja, Finlandia, Czechy, Słowacja,
 Węgry, Rumunia, Litwa, Łotwa, Estonia oraz UE-27.
@@ -34,8 +48,8 @@ sektora instytucji rządowych i samorządowych (S.13, ESA 2010), które publikuj
 
 | Plik | Źródło |
 |---|---|
-| `data/eurostat.json` | Eurostat: `gov_10a_exp`, `gov_10a_main` (dla Polski także podsektory S.1311, S.1313, S.1314), `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind` |
-| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026, dług Polski wg definicji krajowej i UE (biuletyn kwartalny), skutki reformy dochodów samorządów i wybrane wydatki budżetu (sprawozdanie za I–XII 2025 r.) według Ministerstwa Finansów; sondaż CBOS 80/2024 z przypisaniem kategorii do funkcji COFOG |
+| `data/eurostat.json` | Eurostat: `gov_10a_exp` (funkcje COFOG; dla pięciu dziedzin także rodzaje wydatku ESA, a dla Polski podsektory), `gov_10a_main` (dla Polski także podsektory S.1311, S.1313, S.1314), `gov_10a_taxag`, `gov_10dd_edpt1`, `nama_10_gdp`, `nama_10_pe`, `prc_ppp_ind`, `hlth_sha11_hf` (finansowanie zdrowia), `env_ac_tax` (podatki ekologiczne), `demo_pjanind` (osoby 65+ na 100 osób w wieku 15–64), `educ_uoe_fine09` (wydatki na ucznia) |
+| `data/extra.json` | NATO, *Defence Investment of NATO Countries (2014–2026)*, tab. 3 (przepisane ręcznie, bo PDF jest skanem); budżet państwa 2025 i 2026, dług Polski wg definicji krajowej i UE (biuletyn kwartalny), skutki reformy dochodów samorządów i wybrane wydatki budżetu (sprawozdanie za I–XII 2025 r.) według Ministerstwa Finansów; podwyżki dla nauczycieli i subwencja oświatowa na 2024 r. (MEN); sondaż CBOS 80/2024 z przypisaniem kategorii do funkcji COFOG |
 
 Odświeżenie danych Eurostatu (wymaga tylko Pythona 3, bez dodatkowych pakietów):
 
@@ -43,7 +57,13 @@ Odświeżenie danych Eurostatu (wymaga tylko Pythona 3, bez dodatkowych pakietó
 python3 scripts/fetch_data.py
 ```
 
-Dane NATO, Ministerstwa Finansów i CBOS w `data/extra.json` aktualizuje się ręcznie.
+Dane NATO, Ministerstwa Finansów, MEN i CBOS w `data/extra.json` aktualizuje się ręcznie.
+
+## Budowa
+
+Bez kroku budowania. Wszystkie strony korzystają z tego samego `assets/app.js` i `assets/style.css`.
+Podstrona to katalog z `index.html`, który ma w `<body>` atrybuty `data-page` (identyfikator dziedziny)
+i `data-root="../"`. Treść podstrony buduje skrypt na podstawie konfiguracji `DOMAINS` w `assets/app.js`.
 
 ## Lektury
 

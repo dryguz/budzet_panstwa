@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Na co idą publiczne pieniądze? Finanse publiczne Polski na tle Europy</title>
-<meta name="description" content="Skala wydatków publicznych, źródła dochodów i struktura wydatków Polski w porównaniu z wybranymi krajami Europy: zdrowie, edukacja, obronność, ochrona socjalna. Dane Eurostatu i NATO.">
+<meta name="description" content="Skala wydatków publicznych, źródła dochodów i struktura wydatków Polski w porównaniu z wybranymi krajami Europy. Osobne strony: emerytury i świadczenia, zdrowie, edukacja, obronność, środowisko. Dane Eurostatu, NATO i MF.">
 <link rel="stylesheet" href="assets/style.css">
 <script>
   (function () {
@@ -15,11 +15,19 @@
   })();
 </script>
 </head>
-<body>
+<body data-page="main">
 <a class="skip" href="#skala">Przejdź do treści</a>
 
 <header class="site-header">
   <div class="wrap">
+    <nav class="site-nav" aria-label="Strony serwisu">
+      <a href="./" data-keepq aria-current="page">Przegląd</a>
+      <a href="emerytury-i-swiadczenia/" data-keepq>Emerytury i&nbsp;świadczenia</a>
+      <a href="zdrowie/" data-keepq>Zdrowie</a>
+      <a href="edukacja/" data-keepq>Edukacja</a>
+      <a href="obronnosc/" data-keepq>Obronność</a>
+      <a href="srodowisko/" data-keepq>Środowisko</a>
+    </nav>
     <p class="kicker">Finanse publiczne w liczbach</p>
     <h1>Ile wydaje państwo, skąd ma pieniądze i&nbsp;na co je przeznacza</h1>
     <p class="lede">Polska na tle wybranych krajów Europy. Liczby obejmują cały sektor publiczny
@@ -50,10 +58,7 @@
     <a href="#dochody">Dochody</a>
     <a href="#wydatki">Wydatki</a>
     <a href="#opinie">Co ciąć?</a>
-    <a href="#zdrowie">Zdrowie</a>
-    <a href="#edukacja">Edukacja</a>
-    <a href="#obronnosc">Obronność</a>
-    <a href="#socjalna">Ochrona socjalna</a>
+    <a href="#dziedziny">Dziedziny</a>
     <a href="#tabela">Tabela</a>
     <a href="#zrodla">Źródła</a>
   </nav>
@@ -200,7 +205,18 @@
     </div>
   </section>
 
-  <div id="areas"></div>
+  <section id="dziedziny" class="section" hidden>
+    <div class="wrap">
+      <header class="sec-head">
+        <h2>Pięć dziedzin z&nbsp;bliska</h2>
+        <span class="badge" data-year="cofog"></span>
+      </header>
+      <p class="insight">Każda dziedzina ma osobną stronę: na co dokładnie idą pieniądze, kto w&nbsp;Polsce je wydaje,
+        jak wypada Polska na tle Europy i&nbsp;skąd biorą się sprzeczne liczby w&nbsp;dyskusjach.</p>
+      <p class="sub">Wydatki sektora publicznego w&nbsp;% PKB.</p>
+      <div class="dcards" id="domain-cards"></div>
+    </div>
+  </section>
 
   <section id="tabela" class="section" hidden>
     <div class="wrap">

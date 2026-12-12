@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ochrona środowiska: podatki ekologiczne a wydatki</title>
+<meta name="description" content="Wydatki publiczne na ochronę środowiska w Polsce na tle Europy, wpływy z podatków ekologicznych i to, dlaczego te dwie liczby nie muszą się równać. Dane Eurostatu.">
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body data-page="srodowisko" data-root="../">
+<a class="skip" href="#w-skrocie">Przejdź do treści</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <nav class="site-nav" aria-label="Strony serwisu">
+      <a href="../" data-keepq>Przegląd</a>
+      <a href="../emerytury-i-swiadczenia/" data-keepq>Emerytury i&nbsp;świadczenia</a>
+      <a href="../zdrowie/" data-keepq>Zdrowie</a>
+      <a href="../edukacja/" data-keepq>Edukacja</a>
+      <a href="../obronnosc/" data-keepq>Obronność</a>
+      <a href="../srodowisko/" data-keepq aria-current="page">Środowisko</a>
+    </nav>
+    <p class="kicker">Finanse publiczne w liczbach</p>
+    <h1>Ochrona środowiska: podatki ekologiczne a&nbsp;wydatki</h1>
+    <p class="lede">Ile sektor publiczny wydaje na odpady, ścieki, czyste powietrze i&nbsp;przyrodę, ile pobiera podatków zaliczanych do ekologicznych i&nbsp;dlaczego te dwie liczby nie muszą się równać.</p>
+  </div>
+</header>
+
+<div class="controls" role="region" aria-label="Ustawienia widoku">
+  <div class="wrap controls-row">
+    <label class="ctl"><span>Kraj</span><select id="sel-main"></select></label>
+    <label class="ctl"><span>Porównaj z</span><select id="sel-comp"></select></label>
+    <label class="ctl"><span>Rok</span><select id="sel-year"></select></label>
+    <label class="ctl"><span>Jednostka porównań</span>
+      <select id="sel-unit">
+        <option value="gdp">% PKB</option>
+        <option value="share">% całości (wydatków)</option>
+        <option value="pps">na mieszkańca, wg siły nabywczej (PPS)</option>
+        <option value="eur">na mieszkańca, w euro</option>
+      </select>
+    </label>
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Przełącz motyw jasny/ciemny">◐</button>
+  </div>
+  <nav class="wrap section-nav" aria-label="Sekcje">
+    <a href="#w-skrocie">W&nbsp;skrócie</a>
+    <a href="#liczby">Liczby z&nbsp;dyskusji</a>
+    <a href="#podatki-a-wydatki">Podatki a&nbsp;wydatki</a>
+    <a href="#na-tle-europy">Na tle Europy</a>
+    <a href="#na-co">Na co</a>
+    <a href="#kto-wydaje">Kto wydaje</a>
+    <a href="#jak-czytac">Jak czytać</a>
+    <a href="#zrodla">Źródła</a>
+  </nav>
+</div>
+
+<main id="app">
+  <p class="loading" id="loading">Wczytywanie danych…</p>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Dane: Eurostat, NATO, Ministerstwo Finansów. Kod i&nbsp;skrypt pobierający dane są w&nbsp;repozytorium projektu.
+      <a href="../" data-keepq>Przegląd całych finansów publicznych</a>.</p>
+  </div>
+</footer>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -97,7 +97,7 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 100; background: var(--surface); padding: 6px 10px; }
 
-.site-header { padding: 48px 0 28px; }
+.site-header { padding: 22px 0 28px; }
 .kicker { margin: 0 0 8px; color: var(--ink-2); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
 .site-header h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; max-width: 22ch; }
 .lede { max-width: 70ch; color: var(--ink-2); font-size: 1.05rem; margin: 14px 0 0; }
@@ -276,7 +276,7 @@ blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis
 .key.wf-k-total { background: var(--main); }
 .key.wf-k-add { background: var(--seg-2); }
 .key.wf-k-sub { background: repeating-linear-gradient(135deg, var(--seg-1) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--seg-1); }
-#pomost .notes { margin-top: 12px; }
+#pomost .notes, .card > .notes:not(:empty) { margin-top: 12px; }
 
 /* ===== Liczby z dyskusji ===== */
 .claims { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
@@ -291,6 +291,31 @@ blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis
 .claim-nums dd { margin: 0; color: var(--ink-2); font-size: .85rem; }
 .claim p { margin: 0 0 6px; font-size: .9rem; }
 .claim-more { font-size: .85rem; }
+
+.claim-src { font-size: .8rem; color: var(--ink-2); }
+
+/* ===== Nawigacja między stronami ===== */
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 26px; font-size: .9rem; }
+.site-nav a { color: var(--ink-2); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav a:focus-visible { color: var(--ink); border-bottom-color: var(--axis); }
+.site-nav a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--main); }
+
+/* ===== Karty dziedzin (strona główna) ===== */
+.dcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); gap: 12px; margin-top: 12px; }
+.dcard {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px 12px; color: var(--ink); text-decoration: none; scroll-margin-top: 130px;
+}
+.dcard:hover, .dcard:focus-visible { border-color: var(--main); }
+.dcard:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+.dcard:target { box-shadow: 0 0 0 2px var(--main); }
+.dcard h3 { font-size: 1.05rem; }
+.dcard-val { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .85rem; color: var(--ink-2); }
+.dcard-val strong { font-size: 1.3rem; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dcard-comp { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+.dcard p { margin: 0; font-size: .88rem; color: var(--ink-2); }
+.dcard-more { margin-top: auto; font-size: .85rem; color: var(--accent-ink); }
 
 /* ===== Opinie a koszty ===== */
 .optable th:first-child { white-space: normal; min-width: 9rem; }
@@ -336,7 +361,8 @@ blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--axis
   .optable th:first-child { min-width: 6.5rem; }
   .optable th, .optable td { padding: 6px 7px; }
   .claims { grid-template-columns: 1fr; }
-  .claim { scroll-margin-top: 12px; }
+  .claim, .dcard { scroll-margin-top: 12px; }
+  .site-nav { gap: 2px 14px; margin-bottom: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
